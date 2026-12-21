@@ -14,4 +14,4 @@ GitHub Pages로 배포하는 모바일 청첩장입니다. 원본 Canva 사이�
 
 ## GitHub Pages 켜기
 Settings → Pages → Source: `Deploy from a branch`, Branch: `main` / `(root)` → Save
-몇 분 뒤 주소: `https://smart-able.github.io/wedding/`
+몇 분 뒤 주소: `https://chotakean-bot.github.io/wedding/`
