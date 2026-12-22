@@ -892,8 +892,17 @@ html.desk #menu{height:auto;overflow:visible}
     revealMenu();
     topnav.classList.add('on');
   }
+  var toTop=false;
   function openEnvelope(){
-    if(introOn)return;
+    if(introOn||toTop)return;
+    /* scrolled down the cover? glide back to the top first, then open */
+    var se=document.scrollingElement||document.documentElement;
+    if((window.scrollY||se.scrollTop)>2){
+      toTop=true;var t0=performance.now();
+      try{window.scrollTo({top:0,behavior:calm?'auto':'smooth'});}catch(_){window.scrollTo(0,0);}
+      (function wait(){if((window.scrollY||se.scrollTop)<=1||performance.now()-t0>900){window.scrollTo(0,0);toTop=false;setTimeout(openEnvelope,calm?0:120);}else requestAnimationFrame(wait);})();
+      return;
+    }
     if(calm){location.hash='menu';return;}
     introOn=true;load(menuSec);
     homeSec.classList.add('leaving');
