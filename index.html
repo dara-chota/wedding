@@ -897,10 +897,14 @@ html.desk #menu{height:auto;overflow:visible}
     if(introOn||toTop)return;
     /* scrolled down the cover? glide back to the top first, then open */
     var se=document.scrollingElement||document.documentElement;
-    if((window.scrollY||se.scrollTop)>2){
-      toTop=true;var t0=performance.now();
-      try{window.scrollTo({top:0,behavior:calm?'auto':'smooth'});}catch(_){window.scrollTo(0,0);}
-      (function wait(){if((window.scrollY||se.scrollTop)<=1||performance.now()-t0>900){window.scrollTo(0,0);toTop=false;setTimeout(openEnvelope,calm?0:120);}else requestAnimationFrame(wait);})();
+    var y0=window.scrollY||se.scrollTop;
+    if(y0>2){
+      /* glide to the top on our own clock (in-app browsers ignore smooth scrolling), pause, then open */
+      toTop=true;var dur=calm?0:Math.min(900,350+y0*.6),t0=performance.now();
+      (function step(now){var k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+        window.scrollTo(0,Math.round(y0*(1-e)));
+        if(k<1)requestAnimationFrame(step);else{window.scrollTo(0,0);setTimeout(function(){toTop=false;openEnvelope();},calm?0:300);}
+      })(t0);
       return;
     }
     if(calm){location.hash='menu';return;}
