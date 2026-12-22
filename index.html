@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dara &amp; Chota Wedding E-Invitation</title>
+<link rel="preload" as="image" href="img/home_03.webp" fetchpriority="high">
 <meta name="description" content="សូមគោរពអញ្ជើញ — You are cordially invited">
 <meta property="og:title" content="Dara &amp; Chota Wedding E-Invitation">
 <meta property="og:description" content="សូមគោរពអញ្ជើញ — You are cordially invited">
@@ -382,7 +383,7 @@ html.pink #pat{display:none}
 #home .envh{transform-origin:50% 50%}
 html.hero #home .stage>*:not(.envh),html.hero #home .credit,html.hero #topnav,html.hero #bfly{opacity:0!important;pointer-events:none}
 html.hero #home .envh{opacity:0;transform:translate(var(--hx),var(--hy)) rotate(var(--hr)) scale(var(--hs));filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
-html.hero.h1 #home .envh{opacity:1;transform:translate(var(--hx),var(--hy)) rotate(var(--hr)) scale(var(--hs2));transition:opacity 1.2s ease,transform 7s cubic-bezier(.2,.6,.3,1)}
+html.hero.h1 #home .envh{opacity:1;transform:translate(var(--hx),var(--hy)) rotate(var(--hr)) scale(var(--hs2));transition:opacity .35s ease,transform 7s cubic-bezier(.2,.6,.3,1)}
 html.hero.h2 #home .envh{transform:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));transition:transform 2s cubic-bezier(.75,0,.2,1),filter 2s ease}
 html.hero.h3 #home .stage>*:not(.envh),html.hero.h3 #home .credit,html.hero.h3 #topnav,html.hero.h3 #bfly{opacity:1!important;transition:opacity 1.1s ease}
 @media (prefers-reduced-motion:reduce){html.hero #home .envh{transform:none!important}}
@@ -692,7 +693,7 @@ html.hero #home .cta{animation:none}
     var all=[].slice.call(document.querySelectorAll('#home img[src],#menu img[src],#intro img[src]')).map(dec);
     if(document.fonts&&document.fonts.ready)all.push(document.fonts.ready);
     var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
-    Promise.race([envReady,wait(2500)]).then(function(){
+    Promise.race([envReady,wait(1200)]).then(function(){
       requestAnimationFrame(function(){root.classList.add('h1');});
       var t0=performance.now();
       Promise.race([Promise.all([Promise.all(all),wait(2800)]),wait(7000)]).then(function(){
