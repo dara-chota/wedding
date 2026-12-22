@@ -379,10 +379,18 @@ html.pink #pat{display:none}
 /* couple standing in the grass */
 #home .fshadow{border-radius:50%;background:radial-gradient(closest-side,rgba(20,35,15,.55),rgba(20,35,15,0))}
 #home .fgrass{overflow:visible}
+/* opening: the envelope fills the screen, waits, then settles into place */
+#home .envh{transform-origin:50% 50%}
+html.hero #home .stage>*:not(.envh),html.hero #home .credit,html.hero #topnav,html.hero #bfly{opacity:0!important;pointer-events:none}
+html.hero #home .envh{opacity:0;transform:translate(var(--hx),var(--hy)) rotate(var(--hr)) scale(var(--hs));filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+html.hero.h1 #home .envh{opacity:1;transform:translate(var(--hx),var(--hy)) rotate(var(--hr)) scale(var(--hs2));transition:opacity .35s ease,transform 7s cubic-bezier(.2,.6,.3,1)}
+html.hero.h2 #home .envh{transform:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));transition:transform 2s cubic-bezier(.75,0,.2,1),filter 2s ease}
+html.hero.h3 #home .stage>*:not(.envh),html.hero.h3 #home .credit,html.hero.h3 #topnav,html.hero.h3 #bfly{opacity:1!important;transition:opacity 1.1s ease}
+@media (prefers-reduced-motion:reduce){html.hero #home .envh{transform:none!important}}
 
 /* "Click for Details" shows once everything has loaded, then breathes gently */
 #home .cta{pointer-events:none;animation:ctaIn 1s ease .5s both,ctaPulse 2.4s ease-in-out 1.6s infinite}
-html:not(.ready) #home .cta{animation:none;opacity:0}
+html.hero #home .cta{animation:none}
 @keyframes ctaIn{from{opacity:0;transform:translateY(4px)}}
 @keyframes ctaPulse{0%,100%{opacity:1}50%{opacity:.55}}
 </style>
@@ -667,12 +675,34 @@ html:not(.ready) #home .cta{animation:none;opacity:0}
     if(id==='menu')idle(function(){['details','ceremony','story'].forEach(function(p){load(document.getElementById(p));});});
   }
   window.addEventListener('hashchange',route);route();
-  /* "Click for Details" appears once the cover and main page have loaded */
+  /* first visit to the cover: envelope fills the screen while everything loads, then zooms out */
   (function(){
+    var h=(location.hash||'').slice(1);if(h&&h!=='home')return;
+    var env=homeSec.querySelector('.envh'),st=homeSec.querySelector('.stage');if(!env||!st)return;
+    root.classList.add('hero');
+    function place(){var r=st.getBoundingClientRect(),z=r.width/390||1,vw=Math.min(innerWidth,r.width),vh=innerHeight;
+      /* envelope turned a quarter anticlockwise, its width fitted to the screen */
+      var S=Math.min(vw/229,vh/334)/z,rot=true;
+      env.style.setProperty('--hr',rot?'-90deg':'0deg');
+      env.style.setProperty('--hx',((r.width/2)/z-198)+'px');env.style.setProperty('--hy',((vh/2-r.top)/z-333.5)+'px');
+      env.style.setProperty('--hs',S);env.style.setProperty('--hs2',S*1.035);}
+    place();window.addEventListener('resize',place);
     load(document.getElementById('menu'));
     function dec(i){return i.decode?i.decode().catch(function(){}):Promise.resolve();}
-    var all=[].slice.call(document.querySelectorAll('#home img[src],#menu img[src]')).map(dec);
-    Promise.race([Promise.all(all),new Promise(function(r){setTimeout(r,6000);})]).then(function(){root.classList.add('ready');});
+    var envReady=dec(env);
+    var all=[].slice.call(document.querySelectorAll('#home img[src],#menu img[src],#intro img[src]')).map(dec);
+    if(document.fonts&&document.fonts.ready)all.push(document.fonts.ready);
+    var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+    Promise.race([envReady,wait(1200)]).then(function(){
+      requestAnimationFrame(function(){root.classList.add('h1');});
+      var t0=performance.now();
+      Promise.race([Promise.all([Promise.all(all),wait(2800)]),wait(7000)]).then(function(){
+        window.removeEventListener('resize',place);
+        root.classList.add('h2');
+        setTimeout(function(){root.classList.add('h3');},1700);
+        setTimeout(function(){root.classList.remove('hero','h1','h2','h3');},3000);
+      });
+    });
   })();
 
   /* Khmer frame: show it (and reveal the details) once the photo's bottom passes the middle of the screen */
