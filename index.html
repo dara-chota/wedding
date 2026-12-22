@@ -497,6 +497,9 @@ html.lbx-fit #menu>.stage{-webkit-mask-image:none;mask-image:none}
 #home .ctx{margin:0;text-align:center;color:#fbeedc;line-height:1.15}
 #home .ctx b{display:block;font:500 9.2px/1.25 'Kantumruy Pro',sans-serif}
 #home .ctx span{display:block;font:500 8.4px/1.2 'Kantumruy Pro',sans-serif}
+
+/* computers: the cover and main page grow with the column and scroll */
+html.desk #menu{height:auto;overflow:visible}
 </style>
 </head>
 <body>
@@ -750,9 +753,12 @@ html.lbx-fit #menu>.stage{-webkit-mask-image:none;mask-image:none}
     /* phones: full width. tablets and computers: a tall card sized to the screen height (the cover fits exactly) */
     /* computers and tablets: the cover and main page fit the screen height; the reading pages get a wider column */
     var pg=(location.hash||'#home').slice(1),fitPg=(pg==='home'||pg==='menu'||['details','ceremony','story','gallery'].indexOf(pg)<0);
-    var W=vw/vh<0.62?vw:(fitPg?Math.min(vw,Math.max(360,Math.min(640,vh*390/844))):Math.min(vw,620));
+    /* computers and tablets: every page is a wider column that scrolls */
+    var desk=vw/vh>=0.62;
+    var W=desk?Math.min(vw,620):vw;
     W=Math.round(W);
-    var zf=Math.min(W/390,vh/844);
+    var zf=desk?W/390:Math.min(W/390,vh/844);
+    root.classList.toggle('desk',desk);
     if(Math.abs(W-lastW)>0.5||Math.abs(zf-lastZf)>0.002){
       lastW=W;lastZf=zf;
       root.style.setProperty('--appw',W+'px');root.style.setProperty('--z',W/390);root.style.setProperty('--zf',zf);
@@ -767,8 +773,9 @@ html.lbx-fit #menu>.stage{-webkit-mask-image:none;mask-image:none}
     var cs=getComputedStyle(root),safeT=parseFloat(cs.getPropertyValue('--sat'))||0;
     var navB=62+safeT,credH=34;
     var C={x0:42,y0:86,x1:392,y1:800},cw=C.x1-C.x0,ch=C.y1-C.y0;
-    var zm=Math.min((W-10)/cw,(vh-navB-credH-6)/ch);
-    var left=(W-cw*zm)/2-C.x0*zm,top=navB+3-C.y0*zm;
+    var desk=root.classList.contains('desk');
+    var zm=desk?W/390:Math.min((W-10)/cw,(vh-navB-credH-6)/ch);
+    var left=desk?0:(W-cw*zm)/2-C.x0*zm,top=desk?0:navB+3-C.y0*zm;
     var key=[W,vh,zm.toFixed(4),left.toFixed(1),top.toFixed(1)].join();if(key===lastM)return;lastM=key;
     root.style.setProperty('--zm',zm);root.style.setProperty('--mxl',(left/zm)+'px');root.style.setProperty('--myl',(top/zm)+'px');
     var iL=(W-390*zf)/2,X=left+110.83*zm,Y=top+169.17*zm;
