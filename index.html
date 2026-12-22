@@ -102,7 +102,7 @@ body{min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 #intro{position:absolute;left:0;right:0;top:0;margin:0 auto;width:390px;height:844px;zoom:var(--zf);z-index:25;overflow:hidden;cursor:pointer}
 #intro[hidden]{display:none}
 #intro img,.env img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
-#intro .ibg{position:absolute;left:0;top:0;width:390px;height:844px;opacity:0;background:var(--pat)}
+#intro .ibg{display:none}/* the page swap happens behind the envelope; the shared fixed pattern stays put, so no cover layer is needed */
 /* the envelope, drawn at the size of the closed envelope on the cover; on the main page it is scaled down into place */
 .env{position:absolute;left:52.33px;top:221px;width:290.33px;height:225px;transform-origin:0 0;pointer-events:none}
 .env.settled{transform:translate(58.5px,-51.83px) scale(.5523)}
