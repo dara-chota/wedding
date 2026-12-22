@@ -681,8 +681,8 @@ html.hero #home .cta{animation:none}
     var env=homeSec.querySelector('.envh'),st=homeSec.querySelector('.stage');if(!env||!st)return;
     root.classList.add('hero');
     function place(){var r=st.getBoundingClientRect(),z=r.width/390||1,vw=Math.min(innerWidth,r.width),vh=innerHeight;
-      /* envelope turned a quarter anticlockwise, its width fitted to the screen */
-      var S=Math.min(vw/229,vh/334)/z,rot=true;
+      /* envelope starts as wide as the screen */
+      var S=(vw/334)/z,rot=false;
       env.style.setProperty('--hr',rot?'-90deg':'0deg');
       env.style.setProperty('--hx',((r.width/2)/z-198)+'px');env.style.setProperty('--hy',((vh/2-r.top)/z-333.5)+'px');
       env.style.setProperty('--hs',S);env.style.setProperty('--hs2',S*1.035);}
