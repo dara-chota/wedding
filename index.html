@@ -131,8 +131,9 @@ body{min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 #intro.go .pl{animation:riseL .95s cubic-bezier(.2,.75,.25,1) .7s both}
 #intro.go .pr{animation:riseR .95s cubic-bezier(.2,.75,.25,1) .7s both}
 #intro.go .heart{animation:riseH .95s cubic-bezier(.2,.75,.25,1) .7s both}
-#intro.go .body{animation:fadeOut .4s 1.75s forwards}
-#intro.go .front{animation:fadeIn .4s 1.75s forwards}
+#intro.go .body{animation:bodyPocket .01s linear .3s forwards,fadeOut .2s 1.75s forwards}
+@keyframes bodyPocket{to{clip-path:polygon(0 0,8.7% .74%,48.5% 36.1%,90.6% .74%,100% 0,100% 100%,0 100%)}}
+#intro.go .front{animation:fadeIn .01s linear .3s forwards}
 #intro.go .env{animation:glide .9s cubic-bezier(.45,0,.2,1) 2.1s both}
 #intro.go .ibg{animation:ibg 3.45s linear both}
 @keyframes sealOff{to{transform:scale(1.35) rotate(-8deg);opacity:0}}
@@ -397,6 +398,7 @@ html.hero #home .cta{animation:none}
 
 /* names monogram: on the envelope flap, then in the top bar */
 #home .mono.envh{transform-origin:55px 102.5px;pointer-events:none}
+#intro.go .flap .mflap{animation:fadeOut .12s linear .42s forwards}
 #intro .flap .mflap{position:absolute;left:112px;top:12px;width:100px;height:59px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #topnav #mono{flex:0 0 auto;height:40px;width:68px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #topnav #mono svg{height:40px;width:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));animation:monoBlink 2.8s ease-in-out infinite}
