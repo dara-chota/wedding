@@ -139,7 +139,7 @@ body{min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 @keyframes riseL{0%{transform:translate(20px,70px) scale(.72) rotate(3deg)}70%{transform:translate(-3px,-12px) scale(1.02) rotate(-2deg)}100%{transform:none}}
 @keyframes riseR{0%{transform:translate(-24px,66px) scale(.72) rotate(-3deg)}70%{transform:translate(3px,-12px) scale(1.02) rotate(2deg)}100%{transform:none}}
 @keyframes riseH{0%{transform:translate(0,80px) scale(.85)}70%{transform:translate(0,-14px) scale(1.06)}100%{transform:none}}
-@keyframes glide{to{transform:translate(58.5px,-51.83px) scale(.5523)}}
+@keyframes glide{to{transform:translate(var(--gx,58.5px),var(--gy,-51.83px)) scale(var(--gs,.5523))}}
 @keyframes ibg{0%,83.5%{opacity:0}84%{opacity:1}87%{opacity:1;animation-timing-function:ease-out}100%{opacity:0}}
 @keyframes fadeOut{to{opacity:0}}
 #intro .ihdr{position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none}
@@ -463,6 +463,12 @@ html.pink #topnav #mono svg{filter:drop-shadow(0 1px 1px rgba(120,60,40,.35))}
 :is(#details,#ceremony) .qrn{margin:-6px auto 16px;max-width:320px;padding:9px 12px;border:1px solid rgba(242,194,90,.45);border-radius:12px;background:rgba(0,0,0,.18);font:500 14px/1.6 'Kantumruy Pro',sans-serif;color:#f6efdc;text-align:center}
 :is(#details,#ceremony) .qrn b{color:#f2c25a;font-weight:600;letter-spacing:.02em}
 :is(#details,#ceremony) .qrn span{display:block;margin-top:3px;font:600 13.5px/1.45 'Cormorant Garamond',Georgia,serif;color:#e9dcb8}
+
+/* main page artwork scaled to fill the screen (sizes set by menuFit) */
+:root{--sat:env(safe-area-inset-top,0px)}
+#menu{overflow:hidden;height:100vh;height:100svh}
+#menu>.stage{zoom:var(--zm,var(--zf));margin:var(--myl,0px) 0 0 var(--mxl,0px)}
+html.lbx-fit #menu>.stage{-webkit-mask-image:none;mask-image:none}
 </style>
 </head>
 <body>
@@ -722,6 +728,21 @@ html.pink #topnav #mono svg{filter:drop-shadow(0 1px 1px rgba(120,60,40,.35))}
       root.style.setProperty('--appw',W+'px');root.style.setProperty('--z',W/390);root.style.setProperty('--zf',zf);
       root.classList.toggle('lbx-fit',zf<W/390-0.01);
     }
+    menuFit(W,vh,zf);
+  }
+  /* main page: enlarge the artwork to fill the screen between the top buttons and the music bar,
+     and make the opening envelope land exactly where the main page's envelope now sits */
+  var lastM='';
+  function menuFit(W,vh,zf){
+    var cs=getComputedStyle(root),safeT=parseFloat(cs.getPropertyValue('--sat'))||0;
+    var navB=62+safeT,credH=34;
+    var C={x0:42,y0:86,x1:392,y1:800},cw=C.x1-C.x0,ch=C.y1-C.y0;
+    var zm=Math.min((W-10)/cw,(vh-navB-credH-6)/ch);
+    var left=(W-cw*zm)/2-C.x0*zm,top=navB+3-C.y0*zm;
+    var key=[W,vh,zm.toFixed(4),left.toFixed(1),top.toFixed(1)].join();if(key===lastM)return;lastM=key;
+    root.style.setProperty('--zm',zm);root.style.setProperty('--mxl',(left/zm)+'px');root.style.setProperty('--myl',(top/zm)+'px');
+    var iL=(W-390*zf)/2,X=left+110.83*zm,Y=top+169.17*zm;
+    root.style.setProperty('--gx',((X-iL)/zf-52.33)+'px');root.style.setProperty('--gy',(Y/zf-221)+'px');root.style.setProperty('--gs',.5523*zm/zf);
   }
   var lastZf=0;
   fit();
