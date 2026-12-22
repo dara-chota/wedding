@@ -929,7 +929,7 @@ html.desk #menu{height:auto;overflow:visible}
   /* first visit to the cover: envelope fills the screen while everything loads, then zooms out */
   (function(){
     var h=(location.hash||'').slice(1);if(h&&h!=='home')return;
-    var env=homeSec.querySelector('img.envh'),st=homeSec.querySelector('.stage');if(!env||!st)return;
+    var env=homeSec.querySelector('.envh'),st=homeSec.querySelector('.stage');if(!env||!st)return;
     root.classList.add('hero');
     function place(){var r=st.getBoundingClientRect(),z=r.width/390||1,vw=Math.min(innerWidth,r.width),vh=innerHeight;
       /* envelope starts as wide as the screen */
@@ -940,7 +940,7 @@ html.desk #menu{height:auto;overflow:visible}
     place();window.addEventListener('resize',place);
     load(document.getElementById('menu'));
     function dec(i){return i.decode?i.decode().catch(function(){}):Promise.resolve();}
-    var envReady=dec(env);
+    var envReady=Promise.all([].slice.call(env.tagName==='IMG'?[env]:env.querySelectorAll('img')).map(dec));
     var all=[].slice.call(document.querySelectorAll('#home img[src],#menu img[src],#intro img[src]')).map(dec);
     if(document.fonts&&document.fonts.ready)all.push(document.fonts.ready);
     var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
