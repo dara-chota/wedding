@@ -1146,7 +1146,6 @@ html.desk #menu{height:auto;overflow:visible}
       });
     }
     galRun(gMode==='car'&&location.hash==='#gallery');
-    if(save)try{localStorage.setItem('galMode',gMode);}catch(_){}
   }
   [].forEach.call(gSec.querySelectorAll('.gmode button'),function(b){b.addEventListener('click',function(){galMode(b.dataset.m,true);});});
   /* scroll mode: a back-to-top button and a jump to the next concept, both fixed at the bottom */
@@ -1159,9 +1158,8 @@ html.desk #menu{height:auto;overflow:visible}
     gTop.hidden=window.scrollY<200;gNext.hidden=!nextSet();}
   gTop.addEventListener('click',function(){glideTo(0);});
   gNext.addEventListener('click',function(){var n=nextSet();if(n)glideTo(window.scrollY+n.getBoundingClientRect().top-66);});
-  window.addEventListener('scroll',gnavUI,{passive:true});window.addEventListener('hashchange',function(){setTimeout(gnavUI,80);});
+  window.addEventListener('scroll',gnavUI,{passive:true});window.addEventListener('hashchange',function(){if(location.hash==='#gallery'&&gMode!=='car')galMode('car');setTimeout(gnavUI,80);});
   var _gm=galMode;galMode=function(m,save){_gm(m,save);gnavUI();};
-  try{if(localStorage.getItem('galMode')==='scroll')galMode('scroll');}catch(_){}
   var _galRun=galRun;galRun=function(on){_galRun(on&&gMode==='car');};
   gnavUI();
   galRun(location.hash==='#gallery');
