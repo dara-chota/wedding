@@ -1166,15 +1166,19 @@ html.desk #menu{height:auto;overflow:visible}
     cf.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){go(at+(dx<0?1:-1));hold();}});
     if(window.ResizeObserver)new ResizeObserver(function(){if(cf.clientWidth&&cf.clientWidth!==cw){size();paint();}}).observe(cf);
     paint();
-    CARS.push({next:function(){if(Date.now()<paused)return;go(at+1);}});
+    CARS.push({el:cf,next:function(){if(Date.now()<paused)return;go(at+1);}});
   });
-  /* one shared clock: every 2 s each set moves on, a little apart so they don't all jump at once */
+  /* one shared clock: every 2 s the carousel in view moves on */
   var galTimer=null;
   function galRun(on){
     clearInterval(galTimer);galTimer=null;if(!on||!CARS||!CARS.length)return;
     galTimer=setInterval(function(){
       if(document.hidden||lb.classList.contains('open'))return;
-      CARS.forEach(function(car,k){setTimeout(car.next,k*180);});
+      /* only the concept the guest is looking at moves: the carousel most in view, nearest the middle of the screen */
+      var vh=window.innerHeight,best=null,bs=-1;
+      CARS.forEach(function(car){var r=car.el.getBoundingClientRect(),vis=Math.min(r.bottom,vh)-Math.max(r.top,0);
+        if(vis<=r.height*.35)return;var sc=vis-Math.abs((r.top+r.bottom)/2-vh/2)*.25;if(sc>bs){bs=sc;best=car;}});
+      if(best)best.next();
     },2000);
   }
   /* two ways to look at the photos: the themed carousels, or every photo stitched into one long scroll */
