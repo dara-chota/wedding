@@ -1020,12 +1020,16 @@ html.hero:not(.h3) #musc,html.intro-on #musc{opacity:0;pointer-events:none}
     var dsec=(id==='details'||id==='ceremony')?document.getElementById(id):document.getElementById('details');if(dsec){if(typeof asStop==='function')asStop();if(id==='details'||id==='ceremony'){void dsec.offsetWidth;dsec.classList.add('play');setTimeout(function(){dUse(dsec);tlReset();dScroll();rvStart();asBegin();tlUpdate();},60);}}
     root.classList.toggle('pink',id==='story');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=id==='story'?'#fce2e1':'#28351F';
     /* love story and gallery glide down on their own too (stops as soon as the guest touches) */
-    if(id==='story'||id==='gallery'||id==='menu')setTimeout(function(){asBegin(sec,id==='story'?2600:id==='menu'?10000:3000);},0);
+    if(id==='story'||id==='gallery')setTimeout(function(){asBegin(sec,id==='story'?2600:3000);},0);
+    /* main page: once everything has appeared, 5 s with no touch carries the guest on to the wedding page */
+    clearTimeout(window.__menuIdle);
+    if(id==='menu')window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu')location.hash='details';},(introOn?2400:1300)+5000);
     if(id==='home')homeSec.classList.remove('leaving');
     if(id==='home')idle(function(){load(document.getElementById('menu'));});
     if(id==='menu')idle(function(){['details','ceremony','story'].forEach(function(p){load(document.getElementById(p));});});
   }
-  window.addEventListener('hashchange',route);route();
+  window.addEventListener('hashchange',route);
+  ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){window.addEventListener(t,function(){clearTimeout(window.__menuIdle);},{passive:true,capture:true});});route();
   /* first visit to the cover: envelope fills the screen while everything loads, then zooms out */
   (function(){
     var h=(location.hash||'').slice(1);if(h&&h!=='home')return;
