@@ -839,7 +839,8 @@ html.desk #menu{height:auto;overflow:visible}
     var android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua),url=location.href.replace(/[?&]openExternalBrowser=1/,'');
     var target='';
     if(/Line\//.test(ua)){target=url+(url.indexOf('?')<0?'?':'&')+'openExternalBrowser=1';}
-    else if(android){target='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(url)+';end';}
+    else if(android){/* Chrome keeps the page light even in dark mode (Samsung Internet does not); no Chrome? the fallback opens it as before */
+      target='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';}
     else if(ios){target='x-safari-'+url;}
     var box=document.getElementById('xb'),go=document.getElementById('xbgo');
     if(target){go.href=target;}else{go.hidden=true;}
