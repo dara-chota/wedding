@@ -955,7 +955,10 @@ html.desk #menu{height:auto;overflow:visible}
       Promise.race([Promise.all([Promise.all(all),wait(2800)]),wait(7000)]).then(function(){
         window.removeEventListener('resize',place);
         root.classList.add('h2');
-        setTimeout(function(){root.classList.add('h3');},1700);
+        setTimeout(function(){root.classList.add('h3');
+          /* music joins as everything appears (phones that block sound until a tap start it on the first tap instead) */
+          try{if(want&&bgm.paused)playBgm();}catch(_){}
+        },1700);
         setTimeout(function(){root.classList.remove('hero','h1','h2','h3');},3000);
       });
     });
