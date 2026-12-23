@@ -500,6 +500,10 @@ html.lbx-fit #menu>.stage{-webkit-mask-image:none;mask-image:none}
 #menu .mtx .tx{position:absolute;white-space:nowrap;line-height:1;transform:translate(-50%,-50%);font-size:12px}
 #menu .mtx .tx sup{font-size:.6em;vertical-align:.55em;line-height:0}
 #menu .mtx .tl{position:absolute;height:.9px;display:block}
+#menu .mtx .dt{transition:opacity .9s ease .35s}
+#menu .mtx.tin .dt{opacity:0;transition:none}
+#menu .mtx .ttl{transform-origin:0 0;transition:translate 1.2s cubic-bezier(.55,0,.2,1),scale 1.2s cubic-bezier(.55,0,.2,1)}
+#menu .mtx.tin .ttl{transition:none}
 #menu .mtx .ls{white-space:nowrap;line-height:1.05;text-align:left;transform:translate(-50%,-50%) rotate(-14deg)}
 
 /* remaining words as real text: calendar, couple names, cover lines */
@@ -1023,7 +1027,7 @@ html.hero:not(.h3) #musc,html.intro-on #musc{opacity:0;pointer-events:none}
     if(id==='story'||id==='gallery')setTimeout(function(){asBegin(sec,id==='story'?2600:3000);},0);
     /* main page: once everything has appeared, 5 s with no touch carries the guest on to the wedding page */
     clearTimeout(window.__menuIdle);
-    if(id==='menu')window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu')location.hash='details';},(introOn?2400:1300)+5000);
+    if(id==='menu'){var mb=(introOn?2400:1300);if(window.menuTitles)window.menuTitles(mb+5000);else window.__tinWait=mb+5000;window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu')location.hash='details';},mb+5000+1300+5000);}
     if(id==='home')homeSec.classList.remove('leaving');
     if(id==='home')idle(function(){load(document.getElementById('menu'));});
     if(id==='menu')idle(function(){['details','ceremony','story'].forEach(function(p){load(document.getElementById(p));});});
@@ -1357,7 +1361,7 @@ html.hero:not(.h3) #musc,html.intro-on #musc{opacity:0;pointer-events:none}
   /* phones draw Khmer at different widths: shrink any word that would touch its neighbour */
   function declump(){
     var sec=document.getElementById('menu');if(!sec||sec.hidden)return;
-    var tx=els.filter(function(e){return !e.classList.contains('ls');});
+    var tin=document.querySelector('#menu .mtx.tin');var tx=els.filter(function(e){return !e.classList.contains('ls')&&!(tin&&e.classList.contains('ttl'));});
     for(var it=0;it<14;it++){
       var R=tx.map(function(e){var r=e.getBoundingClientRect(),fs=parseFloat(e.style.fontSize)||12,k=/[\u1780-\u17FF]/.test(e.textContent),z=r.height/(fs||1)||1,
         pv=k?fs*z*.06:0,ph=fs*z*.12;return {l:r.left-ph,r:r.right+ph,t:r.top-pv,b:r.bottom+pv,e:e,fs:fs};}),hit=false;
@@ -1395,10 +1399,29 @@ html.hero:not(.h3) #musc,html.intro-on #musc{opacity:0;pointer-events:none}
     if(r.mo){r.mo.style.left=nx.toFixed(2)+'px';r.mo.style.transform='translate(-50%,-50%) translateY(-'+(nf*.12).toFixed(2)+'px)';}
     if(r.yr){r.yr.style.left=nx.toFixed(2)+'px';r.yr.style.transform='translate(-50%,-50%) translateY('+(nf*.12).toFixed(2)+'px)';}
   });}
-  var _fit=fitAll;fitAll=function(){_fit();even();rowFit();declump();};
+  var _fit=fitAll;fitAll=function(){_fit();even();rowFit();declump();if(typeof tinLay==='function')tinLay();};
+  /* first 5 s on the main page: only the two card titles show, large and centred; then they glide back and the details appear */
+  var mx0=document.querySelector('#menu .mtx'),TT=[
+    ['សំបុត្រការ',1.6,112,557.8,-1,138],['Wedding Details',1.5,112,557.8,1,138],
+    ['ពិធីកាត់ចំណងដៃ',1.45,275.5,594.8,-1,120],['Save the Date',1.5,275.5,594.8,1,112]],TL=[];
+  TT.forEach(function(t){var e=els.filter(function(x){return x.textContent===t[0];})[0];if(e){e.classList.add('ttl');TL.push({e:e,s0:t[1],cx:t[2],cy:t[3],d:t[4],mw:t[5]});}});
+  function markDt(){if(!mx0)return;[].slice.call(mx0.children).forEach(function(c){if(c.classList.contains('ttl'))return;var t=parseFloat(c.style.top);if(t>525&&t<700)c.classList.add('dt');});}
+  function tinOn(){if(!mx0)return;markDt();mx0.classList.add('tin');tinLay();}
+  function tinLay(){if(!mx0||!mx0.classList.contains('tin'))return;
+    [[TL[0],TL[1]],[TL[2],TL[3]]].forEach(function(p){if(!p[0]||!p[1])return;
+      var z=(mx0.getBoundingClientRect().width/390)||1;p.forEach(function(o){o.e.style.scale='';var w=o.e.getBoundingClientRect().width/z;o.s=Math.min(o.s0,o.mw/(w||1));});
+      var h0=parseFloat(p[0].e.style.fontSize)||12,h1=parseFloat(p[1].e.style.fontSize)||12,g=(h0*p[0].s+h1*p[1].s)*.62;
+      p.forEach(function(o){var x=parseFloat(o.e.style.left),y=parseFloat(o.e.style.top),ty=o.cy+o.d*g/2;
+        o.e.style.translate=(o.cx-x).toFixed(2)+'px '+(ty-y).toFixed(2)+'px';o.e.style.scale=o.s;});});}
+  function tinOff(){if(!mx0||!mx0.classList.contains('tin'))return;void mx0.offsetWidth;mx0.classList.remove('tin');
+    TL.forEach(function(o){o.e.style.translate='';o.e.style.scale='';});setTimeout(function(){fitAll();},1300);}
+  var tinT;window.menuTitles=function(wait){clearTimeout(tinT);tinOn();tinT=setTimeout(tinOff,wait);};
+  if(window.__tinWait&&(location.hash||'')==='#menu'){window.menuTitles(window.__tinWait);window.__tinWait=0;}
+  window.addEventListener('hashchange',function(){if((location.hash||'')!=='#menu'){clearTimeout(tinT);tinOff();}});
+
   window.addEventListener('hashchange',function(){setTimeout(fitAll,60);});
   fitAll();
-  if(document.fonts){document.fonts.ready.then(fitAll);['600 12px "Kantumruy Pro"','12px "Great Vibes"','600 12px "Cormorant Garamond"'].forEach(function(f){document.fonts.load(f,'ក Aa').then(fitAll,function(){});});}
+  if(document.fonts){document.fonts.ready.then(fitAll);try{document.fonts.addEventListener('loadingdone',function(){fitAll();});}catch(e){}['600 12px "Kantumruy Pro"','12px "Great Vibes"','600 12px "Cormorant Garamond"'].forEach(function(f){document.fonts.load(f,'ក Aa').then(fitAll,function(){});});}
 })();
 </script>
 </body>
