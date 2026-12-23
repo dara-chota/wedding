@@ -1023,15 +1023,16 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     root.classList.toggle('pink',id==='story');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=id==='story'?'#fce2e1':'#28351F';
     /* love story and gallery glide down on their own too (stops as soon as the guest touches) */
     if(id==='story'||id==='gallery')setTimeout(function(){asBegin(sec,id==='story'?2600:3000);},0);
-    /* main page: once everything has appeared, 10 s with no touch carries the guest on to the wedding page */
+    /* main page: once everything has appeared, 10 s with nothing done (any touch or scroll starts the 10 s again) carries the guest on to the wedding page */
     clearTimeout(window.__menuIdle);
-    if(id==='menu'){var mb=(introOn?2400:1300);window.__menuTouched=0;window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu'&&!window.__menuTouched)location.hash=window.__toCer?'ceremony':'details';},mb+10000);}
+    if(id==='menu'){var mb=(introOn?2400:1300);window.__menuWait=1;window.__menuGo(mb+10000);setTimeout(function(){window.__menuWait=0;},mb);}
     if(id==='home')homeSec.classList.remove('leaving');
     if(id==='home')idle(function(){load(document.getElementById('menu'));});
     if(id==='menu')idle(function(){['details','ceremony','story'].forEach(function(p){load(document.getElementById(p));});});
   }
   window.addEventListener('hashchange',route);
-  ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){window.addEventListener(t,function(){clearTimeout(window.__menuIdle);window.__menuTouched=1;},{passive:true,capture:true});});route();
+  window.__menuGo=function(ms){clearTimeout(window.__menuIdle);window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu')location.hash=window.__toCer?'ceremony':'details';},ms);};
+  ['pointerdown','touchstart','wheel','keydown','scroll'].forEach(function(t){window.addEventListener(t,function(){if((location.hash||'')==='#menu'&&window.__menuIdle&&!window.__menuWait)window.__menuGo(10000);},{passive:true,capture:true});});route();
   /* first visit to the cover: envelope fills the screen while everything loads, then zooms out */
   (function(){
     var h=(location.hash||'').slice(1);if(h&&h!=='home')return;
@@ -1114,7 +1115,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
   var asRaf=0,asOn=false,asT=0,asAcc=0,asLast=0,asNx=0;
   function asStop(){asOn=false;cancelAnimationFrame(asRaf);clearTimeout(asT);clearTimeout(asNx);asT=0;asNx=0;}
   /* reached the end without the guest touching anything: rest 5 s, then carry on to the next part of the story */
-  var AS_NEXT={details:'gallery',ceremony:'gallery',gallery:'story'};
+  var AS_NEXT={details:'gallery',ceremony:'gallery'};
   function asStep(now){
     if(!asOn)return;
     var dt=Math.min(64,now-(asLast||now));asLast=now;
@@ -1258,13 +1259,31 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
   document.querySelectorAll('#gallery .yt').forEach(function(box){
     box.querySelector('.ytplay').addEventListener('click',function(){
       var f=document.createElement('iframe');
-      f.src='https://www.youtube.com/embed/'+box.dataset.id+'?autoplay=1&rel=0&playsinline=1';
+      f.src='https://www.youtube.com/embed/'+box.dataset.id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+      f.addEventListener('load',function(){var k=0;(function hi(){try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'gv',channel:'widget'}),'*');}catch(e){}if(++k<6)setTimeout(hi,700);})();});
+      gVid=1;gMsg=0;gIdle();setTimeout(function(){if(!gMsg&&gVid===1){gVid=2;gIdle();}},9000);/* no word from the player: don't hold forever */
       f.referrerPolicy='strict-origin-when-cross-origin';/* YouTube refuses to play (error 153) without the page address */
       f.title='Wedding video';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
       box.appendChild(f);this.remove();
       want=false;bgm.pause();
     });
   });
+
+  /* end of the gallery: 10 s with nothing done carries the guest on to the love story.
+     While the video plays nothing moves; once it ends (or is paused) the 10 s start. Any touch or scroll starts the 10 s again. */
+  var gReached=false,gIdleT=0,gVid=0,gMsg=0;/* gVid: 0 none, 1 playing, 2 stopped */
+  function gIdle(){clearTimeout(gIdleT);gIdleT=0;if(gSec.hidden||!gReached||gVid===1)return;
+    gIdleT=setTimeout(function(){gIdleT=0;if(!gSec.hidden&&gVid!==1&&(location.hash||'')==='#gallery')location.hash='story';},10000);}
+  function gEndCheck(){if(gSec.hidden)return;var max=document.documentElement.scrollHeight-window.innerHeight;if(!gReached&&window.scrollY>=max-40){gReached=true;}gIdle();}
+  ['scroll','pointerdown','touchstart','wheel','keydown'].forEach(function(t){window.addEventListener(t,function(){if(!gSec.hidden)gEndCheck();},{passive:true,capture:true});});
+  window.addEventListener('hashchange',function(){gReached=false;gVid=0;clearTimeout(gIdleT);gIdleT=0;if(location.hash==='#gallery')setTimeout(gEndCheck,400);});
+  setInterval(function(){if(!gSec.hidden&&!gReached)gEndCheck();},1000);
+  window.addEventListener('message',function(e){if(!/youtube(-nocookie)?\.com$/.test((e.origin||'').replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'')))return;
+    var d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data;}catch(x){return;}if(!d)return;
+    var st=d.event==='onStateChange'?d.info:(d.event==='infoDelivery'&&d.info&&typeof d.info.playerState==='number'?d.info.playerState:null);
+    if(st===null)return;gMsg=1;var was=gVid;
+    if(st===1||st===3)gVid=1;else if(st===0||st===2)gVid=2;else return;
+    if(was!==gVid){if(gVid===2&&!gReached)gReached=true;gIdle();}});
 
   /* lightbox */
   var lb=document.getElementById('lbx'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcnt'),cur=[0,0];
