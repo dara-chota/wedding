@@ -568,11 +568,11 @@ html.desk #menu{height:auto;overflow:visible}
 #menu a.hot .vr::before{right:5px;width:16px;border-right-color:#ffe2a0;transform:scale(.7)}
 #menu a.hot .vr::after{right:0;width:22px;border-right-color:#ffe2a0}
 @keyframes vibOn{0%{opacity:0;transform:none}1%{opacity:1;transform:translateX(-2px)}2%{transform:translateX(2px)}3%{transform:translateX(-2px)}4%{transform:translateX(2px)}5%{transform:translateX(-1.5px)}6%{transform:translateX(1.5px)}7%{transform:translateX(-1px)}8%{opacity:1;transform:translateX(1px)}11%,100%{opacity:0;transform:none}}
-#menu a.hot .sig,#menu a.hot .sig2{position:absolute;inset:0;border-radius:inherit;border:1.5px solid rgba(255,232,180,.5);opacity:0;animation:cardSig 6.4s ease-out infinite;animation-delay:var(--hd,0s);pointer-events:none}
+#menu a.hot .sig,#menu a.hot .sig2{position:absolute;inset:0;border-radius:inherit;border:2px solid rgba(225,167,48,.85);box-shadow:0 0 8px rgba(255,214,130,.55);opacity:0;animation:cardSig 6.4s ease-out infinite;animation-delay:var(--hd,0s);pointer-events:none}
 #menu a.hot .sig2{animation-delay:calc(var(--hd,0s) + .45s)}
 #menu a.hot{overflow:visible}
 @keyframes cardBuzzOld{0%{transform:none}1%{transform:translate(-1.4px,.6px) rotate(-.8deg)}2%{transform:translate(1.4px,-.6px) rotate(.8deg)}3%{transform:translate(-1.2px,-.5px) rotate(-.6deg)}4%{transform:translate(1.2px,.5px) rotate(.6deg)}5%{transform:translate(-.8px,0) rotate(-.4deg)}6%{transform:translate(.8px,0) rotate(.4deg)}7%,100%{transform:none}}
-@keyframes cardSig{0%{opacity:0;transform:scale(1)}3%{opacity:.75;transform:scale(1.005)}20%,100%{opacity:0;transform:scale(1.09)}}
+@keyframes cardSig{0%{opacity:0;transform:scale(1)}3%{opacity:.9;transform:scale(1.01)}5%{transform:scale(.995)}7%{transform:scale(1.015)}9%{transform:scale(1.005)}22%,100%{opacity:0;transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){#menu a.hot .vib,#menu a.hot .sig,#menu a.hot .sig2{animation:none}}
 #menu a.hot::after{display:none!important}
 </style>
@@ -987,7 +987,7 @@ html.desk #menu{height:auto;overflow:visible}
     var dsec=(id==='details'||id==='ceremony')?document.getElementById(id):document.getElementById('details');if(dsec){if(typeof asStop==='function')asStop();if(id==='details'||id==='ceremony'){void dsec.offsetWidth;dsec.classList.add('play');setTimeout(function(){dUse(dsec);tlReset();dScroll();rvStart();asBegin();tlUpdate();},60);}}
     root.classList.toggle('pink',id==='story');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=id==='story'?'#fce2e1':'#28351F';
     /* love story and gallery glide down on their own too (stops as soon as the guest touches) */
-    if(id==='story'||id==='gallery')setTimeout(function(){asBegin(sec,id==='story'?2600:3000);},0);
+    if(id==='story'||id==='gallery'||id==='menu')setTimeout(function(){asBegin(sec,id==='story'?2600:id==='menu'?10000:3000);},0);
     if(id==='home')homeSec.classList.remove('leaving');
     if(id==='home')idle(function(){load(document.getElementById('menu'));});
     if(id==='menu')idle(function(){['details','ceremony','story'].forEach(function(p){load(document.getElementById(p));});});
