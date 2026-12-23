@@ -532,6 +532,12 @@ html.desk #menu{height:auto;overflow:visible}
 #menu>.rmdm{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:390/110;z-index:5}
 @keyframes rmdSw{from{transform:rotate(-1.6deg)}to{transform:rotate(1.4deg)}}
 @media (prefers-reduced-motion:reduce){.rmd .rsw{animation:none}}
+
+/* top row: same dark-glass and gold look as the gallery's bottom buttons */
+#topnav .gl{background:rgba(20,28,15,.72)!important;border:1px solid rgba(225,167,48,.6)!important;color:#fbf6ea!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.35)!important}
+#topnav .gl::before{display:none}
+#topnav .gl svg{color:#e1a730;filter:none}
+#topnav #pname,#topnav #pname span{color:#fbf6ea!important;text-shadow:none!important;font-weight:600}
 </style>
 </head>
 <body>
