@@ -285,10 +285,10 @@ html.pink,html.pink body,html.pink #app{background:#fce2e1}
 #kframe .kcv{position:absolute;left:0;right:0;background:var(--pat);height:var(--kh)}
 #kframe .kcv.t{top:var(--ft)}#kframe .kcv.b{bottom:var(--fs)}
 #kframe .krod{position:absolute;left:calc(var(--fs) - 7px * var(--kz));right:calc(var(--fs) - 7px * var(--kz));height:var(--kr);border-radius:calc(var(--kr) / 2);
-  background:linear-gradient(#6d4a0c,#c99632 22%,#fbe7a1 42%,#fff6d0 50%,#e0b452 64%,#a27315 84%,#5e3f08);
-  box-shadow:0 calc(2px * var(--kz)) calc(5px * var(--kz)) rgba(0,0,0,.55)}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='40' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#8a7046,#c9b07c 20%,#e6d4a6 42%,#eadbb2 52%,#d6bf8a 70%,#a88a55 88%,#6f5730);
+  background-size:60px 20px,auto;box-shadow:0 calc(1.5px * var(--kz)) calc(3px * var(--kz)) rgba(0,0,0,.45),inset 0 0 0 .5px rgba(90,62,20,.5)}
 #kframe .krod::before,#kframe .krod::after{content:"";position:absolute;top:50%;width:calc(13px * var(--kz));height:calc(13px * var(--kz));margin-top:calc(-6.5px * var(--kz));border-radius:50%;
-  background:radial-gradient(circle at 38% 34%,#fff4c6,#e9bf5a 38%,#9c6c12 75%,#5a3c06);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+  background:radial-gradient(circle at 42% 38%,#d9bf7c,#b38f45 45%,#7d5f2a 80%,#54401c);box-shadow:0 1px 2px rgba(0,0,0,.45)}
 #kframe .krod::before{left:calc(-6px * var(--kz))}#kframe .krod::after{right:calc(-6px * var(--kz))}
 #kframe .krod.t{top:calc(var(--ft) + var(--kh) - var(--kr) / 2)}
 #kframe .krod.b{bottom:calc(var(--fs) + var(--kh) - var(--kr) / 2)}
@@ -299,6 +299,8 @@ html.pink,html.pink body,html.pink #app{background:#fce2e1}
 #kframe.unr .krod.b{bottom:calc(var(--fs) - var(--kr) / 2);transition:bottom 1.7s cubic-bezier(.55,.05,.25,1) .15s}
 #kframe.unr .ln{clip-path:inset(0 0 0 0);transition:clip-path 1.7s cubic-bezier(.55,.05,.25,1) .15s}
 #kframe.unr .kc{opacity:1;transition:opacity .8s ease 1.6s}
+#kframe.unrd .krod.t,#kframe.unrd .krod.b,#kframe.unrd .kcv,#kframe.unrd .ln{transition:none}
+#kframe .krod.t{will-change:top}
 @media (prefers-reduced-motion:reduce){#kframe.unr .kcv,#kframe.unr .krod,#kframe.unr .ln,#kframe.unr .kc{transition:none}}
 #kframe .kb{position:absolute;background:var(--pat)}
 #kframe .kbt{left:0;right:0;top:0;height:var(--ft)}#kframe .kbb{left:0;right:0;bottom:0;height:var(--fs)}
@@ -1042,7 +1044,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     topnav.classList.toggle('on',id!=='home'&&!introOn);
     galRun(id==='gallery');
     ['details','ceremony'].forEach(function(q){var x=document.getElementById(q);if(x)x.classList.remove('play','framed');});
-    var kfx=document.getElementById('kframe');if(kfx)kfx.classList.remove('on','lotus','stuck','unr');
+    var kfx=document.getElementById('kframe');if(kfx){clearTimeout(kfx._ud);kfx.classList.remove('on','lotus','stuck','unr','unrd');}
     var dsec=(id==='details'||id==='ceremony')?document.getElementById(id):document.getElementById('details');if(dsec){if(typeof asStop==='function')asStop();if(id==='details'||id==='ceremony'){void dsec.offsetWidth;dsec.classList.add('play');setTimeout(function(){dUse(dsec);tlReset();dScroll();rvStart();asBegin();tlUpdate();},60);}}
     root.classList.toggle('pink',id==='story');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=id==='story'?'#fce2e1':'#28351F';
     /* love story and gallery glide down on their own too (stops as soon as the guest touches) */
@@ -1100,7 +1102,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     kf.style.setProperty('--ft',Math.max(minT,top)+'px');
     kf.classList.toggle('stuck',top<=minT);
     var cd=dSec.querySelector('.dcd'),cdIn=cd&&cd.classList.contains('in');
-    var fr=cdIn&&top<vh*0.92;dSec.classList.toggle('framed',fr);kf.classList.toggle('on',fr);if(fr&&!kf.classList.contains('unr')){void kf.offsetWidth;kf.classList.add('unr');}
+    var fr=cdIn&&top<vh*0.92;dSec.classList.toggle('framed',fr);kf.classList.toggle('on',fr);if(fr&&!kf.classList.contains('unr')){void kf.offsetWidth;kf.classList.add('unr');clearTimeout(kf._ud);kf._ud=setTimeout(function(){kf.classList.add('unrd');},1950);}
     kf.classList.toggle('lotus',cdIn&&cd.getBoundingClientRect().top<vh*0.5);
   }
   window.addEventListener('scroll',dScroll,{passive:true});window.addEventListener('resize',dScroll);
