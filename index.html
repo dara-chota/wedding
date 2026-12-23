@@ -495,7 +495,7 @@ html.pink #topnav #mono svg{filter:drop-shadow(0 1px 1px rgba(120,60,40,.35))}
 
 /* main page artwork scaled to fill the screen (sizes set by menuFit) */
 :root{--sat:env(safe-area-inset-top,0px)}
-#menu{overflow:hidden;height:100vh;height:100svh}
+#menu{overflow:hidden;height:100vh;height:max(100svh,var(--mh,0px))}
 #menu>.stage{zoom:var(--zm,var(--zf));margin:var(--myl,0px) 0 0 var(--mxl,0px)}
 html.lbx-fit #menu>.stage{-webkit-mask-image:none;mask-image:none}
 
@@ -894,10 +894,10 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     var navB=62+safeT,credH=34;
     var C={x0:0,y0:86,x1:390,y1:931},cw=C.x1-C.x0,ch=C.y1-C.y0;
     var desk=root.classList.contains('desk');
-    var zm=desk?W/390:Math.min((W-10)/cw,(vh-navB-credH-6)/ch);
+    var zm=desk?W/390:(W-10)/cw;/* phones: fill the width; anything taller than the screen glides into view */
     var left=desk?0:(W-cw*zm)/2-C.x0*zm,top=desk?0:navB+3-C.y0*zm;
     var key=[W,vh,zm.toFixed(4),left.toFixed(1),top.toFixed(1)].join();if(key===lastM)return;lastM=key;
-    root.style.setProperty('--zm',zm);root.style.setProperty('--mxl',(left/zm)+'px');root.style.setProperty('--myl',(top/zm)+'px');
+    root.style.setProperty('--zm',zm);root.style.setProperty('--mh',desk?'auto':(top+C.y1*zm+credH+8).toFixed(1)+'px');root.style.setProperty('--mxl',(left/zm)+'px');root.style.setProperty('--myl',(top/zm)+'px');
     var iL=(W-390*zf)/2,X=left+110.83*zm,Y=top+169.17*zm;
     root.style.setProperty('--gx',((X-iL)/zf-52.33)+'px');root.style.setProperty('--gy',(Y/zf-149)+'px');root.style.setProperty('--gs',.5523*zm/zf);
   }
@@ -1029,14 +1029,14 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     if(id==='story'||id==='gallery')setTimeout(function(){asBegin(sec,id==='story'?2600:3000);},0);
     /* main page: once everything has appeared, 10 s with nothing done (any touch or scroll starts the 10 s again) carries the guest on to the wedding page */
     clearTimeout(window.__menuIdle);
-    if(id==='menu'){var mb=(introOn?2400:1300);window.__menuWait=1;window.__menuGo(mb+10000);setTimeout(function(){window.__menuWait=0;},mb);}
+    if(id==='menu'){var mb=(introOn?2400:1300);window.__menuWait=1;window.__menuGo(mb+10000);setTimeout(function(){window.__menuWait=0;},mb);asBegin(sec,mb+1500);}
     if(id==='home')homeSec.classList.remove('leaving');
     if(id==='home')idle(function(){load(document.getElementById('menu'));});
     if(id==='menu')idle(function(){['details','ceremony','story'].forEach(function(p){load(document.getElementById(p));});});
   }
   window.addEventListener('hashchange',route);
   window.__menuGo=function(ms){clearTimeout(window.__menuIdle);window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu')location.hash=window.__toCer?'ceremony':'details';},ms);};
-  ['pointerdown','touchstart','wheel','keydown','scroll'].forEach(function(t){window.addEventListener(t,function(){if((location.hash||'')==='#menu'&&window.__menuIdle&&!window.__menuWait)window.__menuGo(10000);},{passive:true,capture:true});});route();
+  ['pointerdown','touchstart','wheel','keydown','scroll'].forEach(function(t){window.addEventListener(t,function(){if((location.hash||'')==='#menu'&&window.__menuIdle&&!window.__menuWait&&!(t==='scroll'&&window.__asOn))window.__menuGo(10000);},{passive:true,capture:true});});route();
   /* first visit to the cover: envelope fills the screen while everything loads, then zooms out */
   (function(){
     var h=(location.hash||'').slice(1);if(h&&h!=='home')return;
@@ -1117,7 +1117,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
   }
   /* gentle auto-scroll down the wedding page; it stops for good as soon as the guest scrolls or touches */
   var asRaf=0,asOn=false,asT=0,asAcc=0,asLast=0,asNx=0;
-  function asStop(){asOn=false;cancelAnimationFrame(asRaf);clearTimeout(asT);clearTimeout(asNx);asT=0;asNx=0;}
+  function asStop(){asOn=false;window.__asOn=false;cancelAnimationFrame(asRaf);clearTimeout(asT);clearTimeout(asNx);asT=0;asNx=0;}
   /* reached the end without the guest touching anything: rest 5 s, then carry on to the next part of the story */
   var AS_NEXT={details:'gallery',ceremony:'gallery'};
   function asStep(now){
@@ -1125,6 +1125,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     var dt=Math.min(64,now-(asLast||now));asLast=now;
     var max=document.documentElement.scrollHeight-window.innerHeight;
     if(window.scrollY>=max-1){asStop();var cur=(location.hash||'').slice(1),nx=AS_NEXT[cur];
+      if(cur==='menu'&&window.__menuGo)window.__menuGo(10000);/* main page: the 10 s count starts once the glide reaches the bottom */
       if(nx)asNx=setTimeout(function(){asNx=0;if((location.hash||'').slice(1)===cur)location.hash=nx;},5000);
       return;}
     asAcc+=dt*0.045*parseFloat(getComputedStyle(root).getPropertyValue('--z')||1);
@@ -1133,7 +1134,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
   }
   function asBegin(sec,wait){
     asStop();asAcc=0;asLast=0;sec=sec||dSec;
-    asT=setTimeout(function(){if(sec.hidden||window.scrollY>40)return;asOn=true;asRaf=requestAnimationFrame(asStep);},wait||4300);
+    asT=setTimeout(function(){if(sec.hidden||window.scrollY>40)return;asOn=true;window.__asOn=true;asRaf=requestAnimationFrame(asStep);},wait||4300);
   }
   ['wheel','touchstart','pointerdown','keydown','mousedown'].forEach(function(t){window.addEventListener(t,function(){if(asOn||asT||asNx)asStop();},{passive:true,capture:true});});
   /* countdown in Khmer numerals: same deadline as before (17 January 2027, 7:00, viewer's local time) */
