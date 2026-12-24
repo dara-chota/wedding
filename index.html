@@ -1284,6 +1284,10 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
           f.style.aspectRatio=String(ASPECT[PHOTOS[c][i]]||.665);f.appendChild(ph(i));return f;}
         function row(cls,kids){var r=document.createElement('div');r.className='gr '+cls;kids.forEach(function(k){r.appendChild(k);});st.appendChild(r);return r;}
         var P=[],L=[];PHOTOS[c].forEach(function(id,i){(ASPECT[id]>1?L:P).push(i);});
+        /* hand-picked order for a concept's collage (photo ids), where the couple asked for a swap */
+        var PICK={0:{L:['06','04','07','09','10']}},pk=PICK[c];
+        function byPick(q,ids){if(!ids)return q;return q.slice().sort(function(a,b){var x=ids.indexOf(PHOTOS[c][a]),y=ids.indexOf(PHOTOS[c][b]);return (x<0?99:x)-(y<0?99:y);});}
+        if(pk){P=byPick(P,pk.P);L=byPick(L,pk.L);}
         var plan=['hero','pair','tri','mix','duo','stack'],k=c;/* each concept starts its pattern at a different step */
         var guard=0;
         while((P.length||L.length)&&guard++<40){
