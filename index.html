@@ -243,10 +243,13 @@ html.pink,html.pink body,html.pink #app{background:#fce2e1}
 #story .credit{background:#fce2e1;border-top:1px solid rgba(207,77,102,.18)}
 /* wedding page top: white space, the photo fading in, names, the red string drawing itself to the beating hearts */
 :is(#details,#ceremony) .dtop{position:absolute;left:0;top:0;width:390px;height:580px;background:#fff}
-:is(#details,#ceremony) .dfade{position:absolute;left:0;top:40px;width:390px;height:60px;background:linear-gradient(#fff,#e9e9f1);pointer-events:none}
+:is(#details,#ceremony) .dfade{position:absolute;left:0;top:40px;width:390px;height:78px;background:linear-gradient(#fff,#e9e9f1 77%,rgba(233,233,241,0));pointer-events:none}
 :is(#details,#ceremony) .dhr{transform-origin:47% 92%}
 :is(#details,#ceremony) .dph{transform-origin:50% 0}
 :is(#details,#ceremony).play .dph{animation:dPhoto 1.4s ease-out both}
+/* the soft band above the photo fades in with it, so no edge shows mid-fade */
+:is(#details,#ceremony).play .dfade{animation:dFade 1.4s ease-out both}
+@keyframes dFade{from{opacity:0}to{opacity:1}}
 :is(#details,#ceremony).play .dnl{animation:dName 1s ease-out .9s both}
 :is(#details,#ceremony).play .dnr{animation:dName 1s ease-out 1.25s both}
 :is(#details,#ceremony).play .dstr{animation:dDraw 1.3s cubic-bezier(.45,.05,.3,1) 1.9s both}
