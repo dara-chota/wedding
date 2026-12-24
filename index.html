@@ -620,10 +620,12 @@ html.desk #menu{height:auto;overflow:visible}
 #home .fgrass{display:none}
 
 /* the trees around Angkor Wat sway in the breeze: tops move, bases stay */
-#home .tsw{transform-origin:50% 100%;animation:treeSway 4.6s ease-in-out infinite alternate}
-#home .tm{animation-duration:5.4s;animation-delay:-1.8s}
-#home .tr{animation-duration:4.9s;animation-delay:-3.1s}
-@keyframes treeSway{0%{transform:skewX(1.6deg)}50%{transform:skewX(-.4deg)}100%{transform:skewX(-1.8deg)}}
+#home .tsw{transform-origin:50% 100%;animation:treeSway 4s ease-in-out infinite alternate,leafRustle 1.7s ease-in-out infinite alternate}
+#home .tm{animation-duration:4.7s,1.9s;animation-delay:-1.8s,-.6s}
+#home .tr{animation-duration:4.3s,1.5s;animation-delay:-3.1s,-1.1s}
+@keyframes treeSway{0%{transform:skewX(4.5deg)}45%{transform:skewX(-.6deg)}100%{transform:skewX(-4.8deg)}}
+/* the fronds rustle on top of the sway */
+@keyframes leafRustle{0%{scale:1 1}50%{scale:1.012 1.035}100%{scale:.995 .985}}
 @media (prefers-reduced-motion:reduce){#home .tsw{animation:none}}
 
 /* music on/off on the cover, same look as the top row buttons */
