@@ -1151,7 +1151,11 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     rvEls.forEach(function(e){e.classList.remove('in');});
     if(!('IntersectionObserver' in window)){rvEls.forEach(function(e){e.classList.add('in');});return;}
     if(rvIO)rvIO.disconnect();
-    rvIO=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var t=en.target;rvIO.unobserve(t);if(t.classList.contains('dcd')){setTimeout(function(){t.classList.add('in');dScroll();},Math.max(0,(dSec.id==='ceremony'?1200:3700)-(performance.now()-dPlayT)));}else t.classList.add('in');}});},{rootMargin:'0px 0px -12% 0px',threshold:0});
+    /* everything below the countdown waits until the countdown has finished appearing, then follows it in turn */
+    var cdEl=dSec.querySelector('.dcd'),cdDone=!cdEl,cdQ=[];
+    function below(t){return cdEl&&(cdEl.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING);}
+    function release(){cdDone=true;cdQ.forEach(function(t,i){setTimeout(function(){t.classList.add('in');},i*160);});cdQ=[];}
+    rvIO=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var t=en.target;rvIO.unobserve(t);if(t.classList.contains('dcd')){setTimeout(function(){t.classList.add('in');dScroll();setTimeout(release,1000);},Math.max(0,(dSec.id==='ceremony'?1200:3700)-(performance.now()-dPlayT)));}else if(!cdDone&&below(t))cdQ.push(t);else t.classList.add('in');}});},{rootMargin:'0px 0px -12% 0px',threshold:0});
     rvEls.forEach(function(e){if(!e.classList.contains('slow'))rvIO.observe(e);});
     var slowIO=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){[].forEach.call(en.target.querySelectorAll('.slow'),function(x){x.classList.add('in');});slowIO.unobserve(en.target);}});},{rootMargin:'0px 0px -30% 0px',threshold:0});
     rvEls.forEach(function(e){if(e.classList.contains('slow'))slowIO.observe(e.parentNode);});
