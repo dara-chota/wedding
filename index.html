@@ -1098,7 +1098,8 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     Promise.race([envReady,wait(1200)]).then(function(){
       requestAnimationFrame(function(){root.classList.add('h1');});
       var t0=performance.now();
-      Promise.race([Promise.all([Promise.all(all),wait(1400)]),wait(5000)]).then(function(){
+      /* the red envelope stays on its own for 3 s from when the page starts loading, then everything else comes in */
+      wait(Math.max(400,3000-performance.now())).then(function(){
         window.removeEventListener('resize',place);
         root.classList.add('h2');
         setTimeout(function(){root.classList.add('h3');
