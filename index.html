@@ -1502,5 +1502,27 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
   if(document.fonts){document.fonts.ready.then(fitAll);try{document.fonts.addEventListener('loadingdone',function(){fitAll();});}catch(e){}['600 12px "Kantumruy Pro"','12px "Great Vibes"','600 12px "Cormorant Garamond"'].forEach(function(f){document.fonts.load(f,'ក Aa').then(fitAll,function(){});});}
 })();
 </script>
+<div id="dmt" role="dialog" aria-live="polite" aria-labelledby="dmtK" hidden><p id="dmtK">ទូរសព្ទរបស់អ្នកកំពុងប្រើ <b>របៀបងងឹត</b> (Dark mode)។ សូមប្ដូរទៅ <b>របៀបភ្លឺ</b> (Light mode) ដើម្បីមើលពណ៌ពិតនៃសំបុត្រ។</p><p class="e">Your phone is in dark mode. For the true colours of this invitation, please switch to light mode.</p><p class="h" id="dmtH"></p><button type="button" id="dmtOk">យល់ព្រម · OK</button></div>
+<style>
+#dmt{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;width:min(calc(var(--appw, 100vw) - 28px),360px);padding:14px 16px 12px;border-radius:16px;
+  background:rgba(20,28,15,.94);border:1px solid rgba(242,194,90,.6);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#f6efdc;text-align:center;animation:dmtIn .5s ease both}
+#dmt p{margin:0 0 6px;font:500 14px/1.6 'Kantumruy Pro',sans-serif}
+#dmt b{color:#f2c25a}
+#dmt .e{font:600 14px/1.4 'Cormorant Garamond',Georgia,serif;color:#e9dcb8}
+#dmt .h{font:500 12.5px/1.5 'Kantumruy Pro',sans-serif;color:#ffa595;margin-bottom:10px}
+#dmt button{border:0;border-radius:999px;padding:8px 22px;font:600 14px/1 'Kantumruy Pro',sans-serif;background:#e1a730;color:#28351F;cursor:pointer}
+@keyframes dmtIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translateX(-50%)}}
+</style>
+<script>
+/* phone or browser in dark mode: suggest light mode once, since some browsers darken the invitation's colours */
+(function(){try{
+  if(!window.matchMedia||!matchMedia('(prefers-color-scheme: dark)').matches)return;
+  try{if(sessionStorage.getItem('dmtSeen'))return;}catch(e){}
+  var ua=navigator.userAgent,h=document.getElementById('dmtH'),d=document.getElementById('dmt');if(!d)return;
+  h.textContent=/SamsungBrowser/i.test(ua)?'Samsung Internet: ☰ → Light mode':/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua)?'Settings → Display → Light (ការកំណត់ → អេក្រង់ → ភ្លឺ)':/Android/i.test(ua)?'Chrome: ⋮ → Settings → Theme → Light':/iPhone|iPad/i.test(ua)?'Settings → Display & Brightness → Light':'';
+  setTimeout(function(){d.hidden=false;},1800);
+  document.getElementById('dmtOk').addEventListener('click',function(){d.hidden=true;try{sessionStorage.setItem('dmtSeen','1');}catch(e){}});
+}catch(e){}})();
+</script>
 </body>
 </html>
