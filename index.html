@@ -644,6 +644,15 @@ html.hero:not(.h3) #musc,html.intro-on #musc{opacity:0;pointer-events:none}
 #kframe .klrow{position:absolute;zoom:var(--z);width:250.04px;height:62.78px;bottom:10px;left:calc((var(--appw) / var(--z) - 250.04px) / 2);opacity:0;transition:opacity 1.2s ease;pointer-events:none}
 #kframe.lotus .klrow{opacity:1}
 .nobr{white-space:nowrap}
+
+/* phones in dark mode: some browsers repaint light colours dark but leave pictures alone,
+   so the light areas are drawn from small pictures of the same colours instead */
+@media (prefers-color-scheme:dark){
+:is(#details,#ceremony) .dtop{background:url(img/dm/white.webp) 0 0/128px 128px}
+:is(#details,#ceremony) .dfade{background:url(img/dm/fade.webp) 0 0/100% 100% no-repeat}
+:is(#details,#ceremony) .tll .md{background:url(img/dm/circle.webp) center/cover no-repeat}
+.env .pf{background:url(img/dm/cream.webp) 0 0/128px 128px}
+}
 </style>
 </head>
 <body>
