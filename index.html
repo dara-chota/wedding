@@ -1162,6 +1162,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
   }
   /* gentle auto-scroll down the wedding page; it stops for good as soon as the guest scrolls or touches */
   var asRaf=0,asOn=false,asT=0,asAcc=0,asLast=0,asNx=0;
+  window.__asBegin=function(sec,wait,force){asBegin(sec,wait,force);};
   function asStop(){asOn=false;window.__asOn=false;cancelAnimationFrame(asRaf);clearTimeout(asT);clearTimeout(asNx);asT=0;asNx=0;}
   /* reached the end without the guest touching anything: rest 5 s, then carry on to the next part of the story */
   var AS_NEXT={details:'gallery',ceremony:'gallery'};
@@ -1177,9 +1178,9 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     var px=Math.floor(asAcc);if(px>=1){asAcc-=px;window.scrollTo(0,window.scrollY+px);}
     asRaf=requestAnimationFrame(asStep);
   }
-  function asBegin(sec,wait){
+  function asBegin(sec,wait,force){
     asStop();asAcc=0;asLast=0;sec=sec||dSec;
-    asT=setTimeout(function(){if(sec.hidden||window.scrollY>40)return;asOn=true;window.__asOn=true;asRaf=requestAnimationFrame(asStep);},wait||4300);
+    asT=setTimeout(function(){if(sec.hidden||(!force&&window.scrollY>40))return;asOn=true;window.__asOn=true;asRaf=requestAnimationFrame(asStep);},wait||4300);
   }
   ['wheel','touchstart','pointerdown','keydown','mousedown'].forEach(function(t){window.addEventListener(t,function(){if(asOn||asT||asNx)asStop();},{passive:true,capture:true});});
   /* countdown in Khmer numerals: same deadline as before (17 January 2027, 7:00, viewer's local time) */
@@ -1316,7 +1317,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     }
     galRun(gMode==='car'&&location.hash==='#gallery');
   }
-  [].forEach.call(gSec.querySelectorAll('.gmode button'),function(b){b.addEventListener('click',function(){galMode(b.dataset.m,true);});});
+  [].forEach.call(gSec.querySelectorAll('.gmode button'),function(b){b.addEventListener('click',function(){galMode(b.dataset.m,true);/* switching view starts the gentle glide again from here */if(window.__asBegin)window.__asBegin(gSec,1800,true);});});
   /* scroll mode: a back-to-top button and a jump to the next concept, both fixed at the bottom */
   var gnav=document.getElementById('gnav'),gTop=gnav.querySelector('.gtop'),gNext=gnav.querySelector('.gnext'),gRaf=0;
   function glideTo(y){cancelAnimationFrame(gRaf);var y0=window.scrollY,dy=y-y0,t0=performance.now(),dur=Math.min(1100,350+Math.abs(dy)*.12);
