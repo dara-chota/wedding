@@ -1196,7 +1196,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     var dt=Math.min(64,now-(asLast||now));asLast=now;
     var max=document.documentElement.scrollHeight-window.innerHeight;
     if(window.scrollY>=max-1){asStop();var cur=(location.hash||'').slice(1),nx=AS_NEXT[cur];
-      if(cur==='menu'&&window.__menuGo)window.__menuGo(10000);/* main page: the 10 s count starts once the glide reaches the bottom */
+      if(cur==='menu'&&window.__menuGo)window.__menuGo(300);/* main page: the glide reached the bottom, so carry straight on to the guest's page */
       if(nx)asNx=setTimeout(function(){asNx=0;if((location.hash||'').slice(1)===cur)location.hash=nx;},5000);
       return;}
     var sp=0.045*parseFloat(getComputedStyle(root).getPropertyValue('--z')||1);
