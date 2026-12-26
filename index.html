@@ -1198,7 +1198,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     /* phones can stop a pixel or two short of the very bottom (toolbar, rounding): if the page has not moved for 0.3 s, that is the end too */
     var y=window.scrollY;if(asY>=0){if(y>asY+.01)asStall=0;else asStall+=dt;}
     if(y>=max-2||asStall>300){asStop();var cur=(location.hash||'').slice(1),nx=AS_NEXT[cur];
-      if(cur==='menu'&&window.__menuGo)window.__menuGo(300);/* main page: the glide reached the bottom, so carry straight on to the guest's page */
+      if(cur==='menu'&&window.__menuGo)window.__menuGo(5000);/* main page: the glide reached the bottom, 5 s later carry on to the guest's page */
       if(nx)asNx=setTimeout(function(){asNx=0;if((location.hash||'').slice(1)===cur)location.hash=nx;},5000);
       return;}
     var sp=0.045*parseFloat(getComputedStyle(root).getPropertyValue('--z')||1);
