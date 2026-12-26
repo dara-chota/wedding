@@ -1097,7 +1097,8 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
   }
   window.addEventListener('hashchange',route);
   window.__menuGo=function(ms){clearTimeout(window.__menuIdle);window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu')location.hash=window.__toCer?'ceremony':'details';},ms);};
-  ['pointerdown','touchstart','wheel','keydown','scroll'].forEach(function(t){window.addEventListener(t,function(){if((location.hash||'')==='#menu'&&window.__menuIdle&&!window.__menuWait&&!(t==='scroll'&&window.__asOn))window.__menuGo(10000);},{passive:true,capture:true});});route();
+  /* scrolling or touching no longer starts the count again: a guest who keeps scrolling up and down is still carried on to her page */
+  route();
   /* first visit to the cover: envelope fills the screen while everything loads, then zooms out */
   (function(){
     var h=(location.hash||'').slice(1);if(h&&h!=='home')return;
