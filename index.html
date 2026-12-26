@@ -177,6 +177,7 @@ body{min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 .cf .sl[data-d="0"]{opacity:1;z-index:3;filter:none}
 .cf .sl[data-d="-1"],.cf .sl[data-d="1"]{opacity:1;z-index:2;filter:brightness(.42)}
 .cf .sl[data-d="-2"],.cf .sl[data-d="2"]{opacity:0;z-index:1}
+#gallery.gfast .cf .sl{transition-duration:.42s}
 .cf .sl:focus-visible{outline:2px solid #e1a730;outline-offset:3px}
 #gallery .gmode{display:inline-flex;gap:4px;margin:16px auto 0;padding:4px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(225,167,48,.45)}
 #gallery .gmode button{display:flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:none;color:#fbf6ea;font:600 13px/1 'Kantumruy Pro',Georgia,sans-serif;cursor:pointer;transition:background .25s,color .25s}
@@ -1187,7 +1188,9 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
       if(cur==='menu'&&window.__menuGo)window.__menuGo(10000);/* main page: the 10 s count starts once the glide reaches the bottom */
       if(nx)asNx=setTimeout(function(){asNx=0;if((location.hash||'').slice(1)===cur)location.hash=nx;},5000);
       return;}
-    asAcc+=dt*0.045*parseFloat(getComputedStyle(root).getPropertyValue('--z')||1);
+    var sp=0.045*parseFloat(getComputedStyle(root).getPropertyValue('--z')||1);
+    if(window.__galSp){var g=window.__galSp(window.scrollY,max);if(g)sp=g;}/* gallery carousels: pace set so each theme shows all its photos */
+    asAcc+=dt*sp;
     var px=Math.floor(asAcc);if(px>=1){asAcc-=px;window.scrollTo(0,window.scrollY+px);}
     asRaf=requestAnimationFrame(asStep);
   }
@@ -1271,20 +1274,37 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     cf.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){go(at+(dx<0?1:-1));hold();}});
     if(window.ResizeObserver)new ResizeObserver(function(){if(cf.clientWidth&&cf.clientWidth!==cw){size();paint();}}).observe(cf);
     paint();
-    CARS.push({el:cf,next:function(){if(Date.now()<paused)return;go(at+1);}});
+    CARS.push({el:cf,n:n,next:function(){if(Date.now()<paused)return;go(at+1);},
+      load:function(){sl.forEach(function(b,i){if(!b.firstChild.src)b.firstChild.src='photos/full/'+arr[i]+'.webp';});}});
   });
-  /* one shared clock: every 2 s the carousel in view moves on */
-  var galTimer=null;
+  /* while the page glides on its own: every theme stays in view for 0.5 s a photo, so all its photos go by before the next theme.
+     The stretch of page for theme k runs from halfway after the theme before to halfway before the theme after. */
+  var gK=-1,gEnt=[],GSTEP=500;
+  window.__galSp=function(y,max){
+    gK=-1;if(gMode!=='car'||location.hash!=='#gallery'||!CARS.length||!window.__asOn)return 0;
+    var vh=window.innerHeight,c=CARS.map(function(car){var r=car.el.getBoundingClientRect();return y+r.top+r.height/2-vh/2;}),N=c.length,b=[];
+    for(var k=0;k<=N;k++)b.push(k===0?c[0]-(N>1?(c[1]-c[0])/2:vh/3):k===N?c[N-1]+(N>1?(c[N-1]-c[N-2])/2:vh/3):(c[k-1]+c[k])/2);
+    for(k=0;k<N;k++){var end=Math.min(b[k+1],max);
+      if(y>=b[k]-.5&&y<end-.5){
+        if(gEnt[k]==null){gEnt[k]=y;CARS[k].load();if(CARS[k+1])CARS[k+1].load();}
+        gK=k;return Math.max(.01,(end-gEnt[k])/(CARS[k].n*GSTEP));}}
+    return 0;
+  };
+  /* one shared clock: every 2 s the carousel in view moves on (every 0.5 s while the page glides by itself) */
+  var galTimer=null,gTick=0;
   function galRun(on){
-    clearInterval(galTimer);galTimer=null;if(!on||!CARS||!CARS.length)return;
+    clearInterval(galTimer);galTimer=null;gEnt=[];if(!on||!CARS||!CARS.length)return;
     galTimer=setInterval(function(){
+      var fast=!!window.__asOn&&gK>=0;gSec.classList.toggle('gfast',fast);
       if(document.hidden||lb.classList.contains('open'))return;
+      if(fast){CARS[gK].next();gTick=0;return;}
+      if(++gTick%4)return;
       /* only the concept the guest is looking at moves: the carousel most in view, nearest the middle of the screen */
       var vh=window.innerHeight,best=null,bs=-1;
       CARS.forEach(function(car){var r=car.el.getBoundingClientRect(),vis=Math.min(r.bottom,vh)-Math.max(r.top,0);
         if(vis<=r.height*.35)return;var sc=vis-Math.abs((r.top+r.bottom)/2-vh/2)*.25;if(sc>bs){bs=sc;best=car;}});
       if(best)best.next();
-    },2000);
+    },GSTEP);
   }
   /* two ways to look at the photos: the themed carousels, or every photo stitched into one long scroll */
   var gSec=document.getElementById('gallery'),gMode='car';
