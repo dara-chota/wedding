@@ -932,6 +932,8 @@ html.hero:not(.h3) #musc,html.intro-on #musc{opacity:0;pointer-events:none}
 <script>
 /* guest group: ?e=c is the Save-the-Date list; their main page moves on to the ceremony card */
 window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
+/* once a guest has reached the love story, nothing carries them anywhere by itself any more: they browse freely */
+try{window.__free=sessionStorage.getItem('free')==='1';}catch(e){window.__free=false;}
 (function(){function f(){var a=document.getElementById('mnx');if(a)a.href=window.__toCer?'#ceremony':'#details';return a;}if(!f())document.addEventListener('DOMContentLoaded',f);})();
 (function(){
   var PHOTOS=[["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"], ["11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], ["21", "22", "23", "24", "25", "26", "27", "28", "29", "30"], ["41", "42", "43", "44", "45", "46", "47", "48", "49", "50"], ["51", "52", "53", "54", "55", "56", "57", "58", "59", "60"]];
@@ -1044,7 +1046,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     var kids=[].slice.call(menuSec.querySelectorAll('.stage>*:not(.env)')).slice(1);
     kids.forEach(function(el){el.style.setProperty('--d','0s');});
     menuSec.classList.remove('hold');menuSec.classList.add('reveal');
-    setTimeout(function(){menuSec.classList.remove('reveal');if(location.hash==='#menu')asBegin(menuSec,1,true);},1100);/* everything is in: glide straight away */
+    setTimeout(function(){menuSec.classList.remove('reveal');if(location.hash==='#menu'&&!window.__free)asBegin(menuSec,1,true);},1100);/* everything is in: glide straight away */
   }
   function introDone(){
     if(!introOn)return;introOn=false;
@@ -1095,18 +1097,19 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     ['details','ceremony'].forEach(function(q){var x=document.getElementById(q);if(x)x.classList.remove('play','framed');});
     var kfx=document.getElementById('kframe');if(kfx)kfx.classList.remove('on','lotus','stuck');
     var dsec=(id==='details'||id==='ceremony')?document.getElementById(id):document.getElementById('details');if(dsec){if(typeof asStop==='function')asStop();if(id==='details'||id==='ceremony'){void dsec.offsetWidth;dsec.classList.add('play');setTimeout(function(){dUse(dsec);tlReset();dScroll();rvStart();asBegin();tlUpdate();},60);}}
+    if(id==='story'&&!window.__free){window.__free=true;try{sessionStorage.setItem('free','1');}catch(e){}}
     root.classList.toggle('pink',id==='story');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=id==='story'?'#fce2e1':'#28351F';
     /* love story and gallery glide down on their own too (stops as soon as the guest touches) */
     if(id==='story'||id==='gallery')setTimeout(function(){asBegin(sec,id==='story'?2600:3000);},0);
     /* main page: once everything has appeared, 10 s with nothing done (any touch or scroll starts the 10 s again) carries the guest on to the wedding page */
     clearTimeout(window.__menuIdle);
-    if(id==='menu'){var mb=(introOn?2400:1300);window.__menuWait=1;window.__menuGo(mb+10000);setTimeout(function(){window.__menuWait=0;},mb);if(!introOn)asBegin(sec,mb);}
+    if(id==='menu'&&!window.__free){var mb=(introOn?2400:1300);window.__menuWait=1;window.__menuGo(mb+10000);setTimeout(function(){window.__menuWait=0;},mb);if(!introOn)asBegin(sec,mb);}
     if(id==='home')homeSec.classList.remove('leaving');
     if(id==='home')idle(function(){load(document.getElementById('menu'));});
     if(id==='menu')idle(function(){['details','ceremony','story'].forEach(function(p){load(document.getElementById(p));});});
   }
   window.addEventListener('hashchange',route);
-  window.__menuGo=function(ms){clearTimeout(window.__menuIdle);window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu')location.hash=window.__toCer?'ceremony':'details';},ms);};
+  window.__menuGo=function(ms){clearTimeout(window.__menuIdle);if(window.__free)return;window.__menuIdle=setTimeout(function(){if((location.hash||'')==='#menu')location.hash=window.__toCer?'ceremony':'details';},ms);};
   /* scrolling or touching no longer starts the count again: a guest who keeps scrolling up and down is still carried on to her page */
   route();
   /* first visit to the cover: envelope fills the screen while everything loads, then zooms out */
@@ -1210,7 +1213,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     var y=window.scrollY;if(asY>=0){if(y>asY+.01)asStall=0;else asStall+=dt;}
     if(y>=max-2||asStall>300){asStop();var cur=(location.hash||'').slice(1),nx=AS_NEXT[cur];
       if(cur==='menu'&&window.__menuGo)window.__menuGo(5000);/* main page: the glide reached the bottom, 5 s later carry on to the guest's page */
-      if(nx)asNx=setTimeout(function(){asNx=0;if((location.hash||'').slice(1)===cur)location.hash=nx;},5000);
+      if(nx&&!window.__free)asNx=setTimeout(function(){asNx=0;if((location.hash||'').slice(1)===cur)location.hash=nx;},5000);
       return;}
     var sp=0.045*parseFloat(getComputedStyle(root).getPropertyValue('--z')||1);
     if(window.__galSp){var g=window.__galSp(window.scrollY,max);if(g)sp=g;}/* gallery carousels: pace set so each theme shows all its photos */
@@ -1408,7 +1411,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
   /* end of the gallery: 10 s with nothing done carries the guest on to the love story.
      While the video plays nothing moves; once it ends (or is paused) the 10 s start. Any touch or scroll starts the 10 s again. */
   var gReached=false,gIdleT=0,gVid=0,gMsg=0;/* gVid: 0 none, 1 playing, 2 stopped */
-  function gIdle(){clearTimeout(gIdleT);gIdleT=0;if(gSec.hidden||!gReached||gVid===1)return;
+  function gIdle(){clearTimeout(gIdleT);gIdleT=0;if(window.__free||gSec.hidden||!gReached||gVid===1)return;
     gIdleT=setTimeout(function(){gIdleT=0;if(!gSec.hidden&&gVid!==1&&(location.hash||'')==='#gallery')location.hash='story';},10000);}
   function gEndCheck(){if(gSec.hidden)return;var max=document.documentElement.scrollHeight-window.innerHeight;if(!gReached&&window.scrollY>=max-40){gReached=true;}gIdle();}
   ['scroll','pointerdown','touchstart','wheel','keydown'].forEach(function(t){window.addEventListener(t,function(){if(!gSec.hidden)gEndCheck();},{passive:true,capture:true});});
