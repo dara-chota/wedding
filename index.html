@@ -1186,7 +1186,7 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     rvEls.forEach(function(e){if(e.classList.contains('slow'))slowIO.observe(e.parentNode);});
   }
   /* gentle auto-scroll down the wedding page; it stops for good as soon as the guest scrolls or touches */
-  var asRaf=0,asOn=false,asT=0,asAcc=0,asLast=0,asNx=0;
+  var asRaf=0,asOn=false,asT=0,asAcc=0,asLast=0,asNx=0,asStall=0,asY=-1;
   window.__asBegin=function(sec,wait,force){asBegin(sec,wait,force);};
   function asStop(){asOn=false;window.__asOn=false;cancelAnimationFrame(asRaf);clearTimeout(asT);clearTimeout(asNx);asT=0;asNx=0;}
   /* reached the end without the guest touching anything: rest 5 s, then carry on to the next part of the story */
@@ -1195,18 +1195,20 @@ window.__toCer=/^c/i.test(new URLSearchParams(location.search).get('e')||'');
     if(!asOn)return;
     var dt=Math.min(64,now-(asLast||now));asLast=now;
     var max=document.documentElement.scrollHeight-window.innerHeight;
-    if(window.scrollY>=max-1){asStop();var cur=(location.hash||'').slice(1),nx=AS_NEXT[cur];
+    /* phones can stop a pixel or two short of the very bottom (toolbar, rounding): if the page has not moved for 0.3 s, that is the end too */
+    var y=window.scrollY;if(asY>=0){if(y>asY+.01)asStall=0;else asStall+=dt;}
+    if(y>=max-2||asStall>300){asStop();var cur=(location.hash||'').slice(1),nx=AS_NEXT[cur];
       if(cur==='menu'&&window.__menuGo)window.__menuGo(300);/* main page: the glide reached the bottom, so carry straight on to the guest's page */
       if(nx)asNx=setTimeout(function(){asNx=0;if((location.hash||'').slice(1)===cur)location.hash=nx;},5000);
       return;}
     var sp=0.045*parseFloat(getComputedStyle(root).getPropertyValue('--z')||1);
     if(window.__galSp){var g=window.__galSp(window.scrollY,max);if(g)sp=g;}/* gallery carousels: pace set so each theme shows all its photos */
     asAcc+=dt*sp;
-    var px=Math.floor(asAcc);if(px>=1){asAcc-=px;window.scrollTo(0,window.scrollY+px);}
+    var px=Math.floor(asAcc);if(px>=1){asAcc-=px;asY=window.scrollY;window.scrollTo(0,asY+px);}
     asRaf=requestAnimationFrame(asStep);
   }
   function asBegin(sec,wait,force){
-    asStop();asAcc=0;asLast=0;sec=sec||dSec;
+    asStop();asAcc=0;asLast=0;asStall=0;asY=-1;sec=sec||dSec;
     asT=setTimeout(function(){if(sec.hidden||(!force&&window.scrollY>40))return;asOn=true;window.__asOn=true;asRaf=requestAnimationFrame(asStep);},wait||4300);
   }
   ['wheel','touchstart','pointerdown','keydown','mousedown'].forEach(function(t){window.addEventListener(t,function(){if(asOn||asT||asNx)asStop();},{passive:true,capture:true});});
