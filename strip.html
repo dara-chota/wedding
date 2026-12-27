@@ -1010,6 +1010,17 @@ window.__free=false;
   var FULL=['home','menu','details','ceremony','gallery','story'],SKIP=window.__toCer?'details':'ceremony';
   var STRIP=FULL.filter(function(p){return p!==SKIP;});
   var _skip=document.getElementById(SKIP);if(_skip)_skip.hidden=true;
+  /* the closed envelope is a page of its own: nothing below it until the guest opens it */
+  FULL.forEach(function(p){if(p!=='home'){var x=document.getElementById(p);if(x)x.hidden=true;}});
+  var stripOpen=false;
+  function openStrip(){
+    if(stripOpen)return;stripOpen=true;
+    FULL.forEach(function(p){var x=document.getElementById(p);if(x)x.hidden=(p==='home'||p===SKIP);});
+    var k=STRIP.indexOf('home');if(k>=0)STRIP.splice(k,1);
+    window.scrollTo(0,0);
+    try{window.dispatchEvent(new HashChangeEvent('hashchange'));}catch(e){}/* lets the main page re-measure its words now that it is shown */
+    onScroll();
+  }
   try{history.scrollRestoration='manual';}catch(e){}
   /* top arrows: Wedding or the 2nd party -> Photos -> Love Story; the first page goes back to the main page */
   var NAME={home:'ស្រោមសំបុត្រ',menu:'ទំព័រដើម',details:'មង្គលការ',ceremony:'ពិធីកាត់ចំណងដៃ',gallery:'វិចិត្រសាល',story:'ប្រវត្តិស្នេហា'};
@@ -1072,7 +1083,7 @@ window.__free=false;
   function introDone(){
     if(!introOn)return;introOn=false;
     introT.forEach(clearTimeout);introT=[];
-    menuSec.classList.add('hold','nofade');stripGo('menu',true);homeSec.classList.remove('leaving');
+    menuSec.classList.add('hold','nofade');openStrip();stripGo('menu',true);homeSec.classList.remove('leaving');
     intro.hidden=true;intro.classList.remove('go');
     revealMenu();
     topnav.classList.add('on');
@@ -1092,13 +1103,13 @@ window.__free=false;
       })(t0);
       return;
     }
-    if(calm){stripGo('menu');return;}
+    if(calm){openStrip();stripGo('menu',true);return;}
     introOn=true;load(menuSec);
     homeSec.classList.add('leaving');
     var ih=intro.querySelector('.ihdr');ih.innerHTML='';
     [].forEach.call(homeSec.querySelectorAll('.stage>.hdr'),function(el){ih.appendChild(el.cloneNode(true));});
     intro.hidden=false;void intro.offsetWidth;intro.classList.add('go');
-    introT.push(setTimeout(function(){menuSec.classList.add('hold','nofade');stripGo('menu',true);},2950));
+    introT.push(setTimeout(function(){menuSec.classList.add('hold','nofade');openStrip();stripGo('menu',true);},2950));
     introT.push(setTimeout(introDone,3470));
   }
   var seal=homeSec.querySelector('a.hot[href="#menu"]');
@@ -1156,7 +1167,7 @@ window.__free=false;
     var d=secOf(SKIP);if(!d||!d.hidden)return;
     var y=window.scrollY;d.hidden=false;load(d);
     window.scrollTo(0,y+d.getBoundingClientRect().height);/* the other event opens above: keep the view where it was */
-    STRIP.length=0;FULL.forEach(function(p){STRIP.push(p);});
+    STRIP.length=0;FULL.forEach(function(p){if(p!=='home')STRIP.push(p);});
     root.classList.remove('stdg');
     fillNav(sCur);
   }
