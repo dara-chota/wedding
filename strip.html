@@ -1006,9 +1006,10 @@ window.__free=false;
   }
   function idle(fn){(window.requestIdleCallback||function(f){setTimeout(f,600)})(fn);}
   var ORDER=['home','menu','details','ceremony','story','gallery'];
-  /* the strip, top to bottom; Save the Date guests do not get the wedding day part */
-  var STRIP=['home','menu','details','ceremony','gallery','story'].filter(function(p){return !(p==='details'&&window.__toCer);});
-  if(window.__toCer){var _wd=document.getElementById('details');if(_wd)_wd.hidden=true;}
+  /* the strip, top to bottom: each guest gets only their own event (Wedding guests the wedding day, Save the Date guests the ceremony) */
+  var FULL=['home','menu','details','ceremony','gallery','story'],SKIP=window.__toCer?'details':'ceremony';
+  var STRIP=FULL.filter(function(p){return p!==SKIP;});
+  var _skip=document.getElementById(SKIP);if(_skip)_skip.hidden=true;
   try{history.scrollRestoration='manual';}catch(e){}
   /* top arrows: Wedding or the 2nd party -> Photos -> Love Story; the first page goes back to the main page */
   var NAME={home:'ស្រោមសំបុត្រ',menu:'ទំព័រដើម',details:'មង្គលការ',ceremony:'ពិធីកាត់ចំណងដៃ',gallery:'វិចិត្រសាល',story:'ប្រវត្តិស្នេហា'};
@@ -1108,7 +1109,7 @@ window.__free=false;
   function secOf(id){return document.getElementById(id);}
   function secTop(id){var x=secOf(id);return x?x.getBoundingClientRect().top+window.scrollY:0;}
   function stripGo(id,instant){
-    if(id==='details'&&secOf('details').hidden)id='ceremony';
+    if((id==='details'||id==='ceremony')&&secOf(id).hidden)id=id==='details'?'ceremony':'details';
     var x=secOf(id);if(!x||x.hidden)return;load(x);
     if(typeof asStop==='function')asStop();cancelAnimationFrame(sgRaf);sgOn=false;
     if(instant||calm){window.scrollTo(0,secTop(id));onScroll();return;}
@@ -1138,24 +1139,24 @@ window.__free=false;
     if(typeof fit==='function')fit();
     var id=(location.hash||'').slice(1);
     if(id){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-      if(id==='details'||STRIP.indexOf(id)>=0)stripGo(id);}
+      if(id==='details'||id==='ceremony'||STRIP.indexOf(id)>=0)stripGo(id);}
     onScroll();
   }
   /* taps on links to a part of the invitation glide there instead of jumping */
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;
     var id=a.getAttribute('href').slice(1);
-    if(a===seal||(id!=='details'&&STRIP.indexOf(id)<0))return;
+    if(a===seal||(id!=='details'&&id!=='ceremony'&&STRIP.indexOf(id)<0))return;
     e.preventDefault();
-    /* reached the love story, then tapped Home: Save the Date guests now get the wedding day part too */
+    /* reached the love story, then tapped Home: every guest now gets both events */
     if(window.__free&&id==='menu'&&(a.classList.contains('hm')||a.getAttribute('aria-label')==='Main page'))unlockAll();
     stripGo(id);
   },true);
   function unlockAll(){
-    var d=secOf('details');if(!d||!d.hidden)return;
+    var d=secOf(SKIP);if(!d||!d.hidden)return;
     var y=window.scrollY;d.hidden=false;load(d);
-    window.scrollTo(0,y+d.getBoundingClientRect().height);/* the wedding part opens above: keep the view where it was */
-    if(STRIP.indexOf('details')<0)STRIP.splice(STRIP.indexOf('ceremony'),0,'details');
+    window.scrollTo(0,y+d.getBoundingClientRect().height);/* the other event opens above: keep the view where it was */
+    STRIP.length=0;FULL.forEach(function(p){STRIP.push(p);});
     root.classList.remove('stdg');
     fillNav(sCur);
   }
