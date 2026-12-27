@@ -1106,7 +1106,7 @@ window.__free=false;
   function secOf(id){return document.getElementById(id);}
   function secTop(id){var x=secOf(id);return x?x.getBoundingClientRect().top+window.scrollY:0;}
   function stripGo(id,instant){
-    if(id==='details'&&window.__toCer)id='ceremony';
+    if(id==='details'&&secOf('details').hidden)id='ceremony';
     var x=secOf(id);if(!x||x.hidden)return;load(x);
     if(typeof asStop==='function')asStop();cancelAnimationFrame(sgRaf);sgOn=false;
     if(instant||calm){window.scrollTo(0,secTop(id));onScroll();return;}
@@ -1144,8 +1144,19 @@ window.__free=false;
     var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;
     var id=a.getAttribute('href').slice(1);
     if(a===seal||(id!=='details'&&STRIP.indexOf(id)<0))return;
-    e.preventDefault();stripGo(id);
+    e.preventDefault();
+    /* reached the love story, then tapped Home: Save the Date guests now get the wedding day part too */
+    if(window.__free&&id==='menu'&&(a.classList.contains('hm')||a.getAttribute('aria-label')==='Main page'))unlockAll();
+    stripGo(id);
   },true);
+  function unlockAll(){
+    var d=secOf('details');if(!d||!d.hidden)return;
+    var y=window.scrollY;d.hidden=false;load(d);
+    window.scrollTo(0,y+d.getBoundingClientRect().height);/* the wedding part opens above: keep the view where it was */
+    if(STRIP.indexOf('details')<0)STRIP.splice(STRIP.indexOf('ceremony'),0,'details');
+    root.classList.remove('stdg');
+    fillNav(sCur);
+  }
   /* no Next buttons in the strip: where one sat, a gold lotus marks the join with the next part (the Home button at the very end stays) */
   var LOTUS='<svg viewBox="0 0 124 74" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
     '<path d="M62 4C47 19 40 41 62 68C84 41 77 19 62 4Z"/>'+
